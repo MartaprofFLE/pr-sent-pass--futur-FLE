@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini-projet FLE (CALM)</title>
+
+<style>
+:root{
+  --bleu:#5f6f52;
+  --bleuclair:#a9b388;
+  --crema:#fdfaf6;
+  --vert:#7ba38a;
+  --jaune:#e6b980;
+  --gris:#f1efe9;
+  --grisfosc:#3f3f3f;
+}
+
+body{
+  font-family: Arial, sans-serif;
+  margin:0;
+  background:var(--crema);
+  color:var(--grisfosc);
+}
+
+.top{
+  background:var(--bleu);
+  color:white;
+  padding:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+button{
+  padding:10px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.save{background:var(--jaune);}
+.open{background:var(--bleuclair);}
+.reset{background:#ddd; display:none;}
+
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
+
+.card{
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  margin-bottom:15px;
+  border-left:5px solid var(--jaune);
+}
+
+textarea{
+  width:100%;
+  padding:10px;
+  border-radius:10px;
+  border:2px solid var(--gris);
+}
+
+input{
+  padding:8px;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+
+.done{
+  background:var(--vert);
+  color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top">
+  <div>
+    <b>Mini-projet FLE — mode CALM</b><br>
+    💾 Guardar → descarrega el fitxer<br>
+    📂 Obrir → continua un altre dia
+  </div>
+
+  <div>
+    <input type="file" id="fileInput" style="display:none">
+    <button class="open" onclick="loadFile()">📂 Obrir</button>
+    <button class="save" onclick="saveFile()">💾 Guardar</button>
+    <button id="resetBtn" class="reset" onclick="reset()">🔄 Reiniciar</button>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="card">
+<b>IMPORTANT</b><br><br>
+🟡 Al final de la classe → 💾 Guardar<br>
+🟢 El pròxim dia → 📂 Obrir
+</div>
+
+<h2>1. Présent</h2>
+<input id="present1" placeholder="Je (parler)">
+<br><br>
+<textarea id="presentText" placeholder="Présente-toi (30 mots)"></textarea>
+<br><br>
+<button class="done" onclick="done()">✅ Marcar com fet</button>
+
+<h2>2. Imparfait</h2>
+<input id="imp1" placeholder="Je (parler)">
+<br><br>
+<textarea id="impText" placeholder="Histoire (30 mots)"></textarea>
+
+<h2>3. Passé composé</h2>
+<input id="pc1" placeholder="Je (manger)">
+<br><br>
+<textarea id="pcText" placeholder="Week-end"></textarea>
+
+</div>
+
+<script>
+// GUARDAR
+function saveFile(){
+  const data={
+    p1:document.getElementById("present1").value,
+    t1:document.getElementById("presentText").value
+  };
+  const blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="progres.json";
+  a.click();
+}
+
+// OBRIR
+function loadFile(){
+  document.getElementById("fileInput").click();
+
+  document.getElementById("fileInput").onchange=function(e){
+    const file=e.target.files[0];
+    const reader=new FileReader();
+    reader.onload=function(){
+      const data=JSON.parse(reader.result);
+      document.getElementById("present1").value=data.p1||"";
+      document.getElementById("presentText").value=data.t1||"";
+    };
+    reader.readAsText(file);
+  }
+}
+
+// DONE
+function done(){
+  alert("✅ Section faite !");
+}
+
+// RESET
+function reset(){
+  location.reload();
+}
+
+// TECLA SECRETA
+window.addEventListener("keydown",function(e){
+  if(e.altKey && e.key==="p"){
+    const b=document.getElementById("resetBtn");
+    b.style.display = b.style.display==="none" ? "inline-block" : "none";
+  }
+});
+</script>
+
+</body>
+</html>
